@@ -9,6 +9,7 @@ const routes = {
   "/precario": "Pricing",
   "/informacao-legal": "Legal",
 };
+/** @type {import("astro").AstroIntegration} */
 const portugueseRoutes = {
   name: "portuguese-routes",
   hooks: {
