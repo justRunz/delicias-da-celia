@@ -142,6 +142,12 @@ export const POST: APIRoute = async ({ request }) => {
     <div style="border-top:1px solid #e2d5c5;margin-top:16px;padding-top:16px">${toParagraphs(message)}</div>
   `;
 
+  // Env values pasted into Vercel can carry spaces, a "Name <addr>" form or several
+  // comma-separated recipients. Cloudflare rejects all of those as invalid_request_schema.
+  const bare = (v: string) => (v.match(/<([^>]+)>/)?.[1] ?? v).trim();
+  const from = bare(EMAIL_FROM);
+  const to = EMAIL_TO.split(/[,;]/).map(bare).filter(Boolean);
+
   // Cloudflare Email Service (REST API). EMAIL_TO must be a verified destination address
   // in Email Routing, which keeps sending free without a paid Workers plan.
   try {
@@ -149,8 +155,8 @@ export const POST: APIRoute = async ({ request }) => {
       method: "POST",
       headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: { address: EMAIL_FROM, name: company.name },
-        to: EMAIL_TO,
+        from: { address: from, name: company.name },
+        to: to.length === 1 ? to[0] : to,
         // Replying to the e-mail replies straight to the customer
         reply_to: email,
         subject: `Nova encomenda pelo site — ${type || "sem tipo"} — ${name}`,
@@ -161,7 +167,12 @@ export const POST: APIRoute = async ({ request }) => {
     });
     const result = (await response.json().catch(() => null)) as { success?: boolean } | null;
     if (!response.ok || !result?.success) {
-      console.error("Cloudflare rejected the e-mail", response.status, JSON.stringify(result));
+      // Shape only, no customer data, so the next 400 says which value Cloudflare disliked
+      console.error("Cloudflare rejected the e-mail", response.status, JSON.stringify(result), {
+        from,
+        to,
+        attachments: attachments.map((a) => `${a.type} ${a.content.length}b64`),
+      });
       return json(502, { error: "O envio falhou. Ligue ou envie mensagem pelo WhatsApp." });
     }
   } catch (error) {
