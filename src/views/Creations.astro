@@ -297,7 +297,7 @@ const filters = categories.map((c) => ({ ...c, count: creations.filter((x) => x.
       apply(ch.dataset.filter!, true);
       // Bring the top of the grid back under the filter bar after scrolling far down
       const top = grid.getBoundingClientRect().top;
-      if (top < 0) window.lenis?.scrollTo(grid, { offset: -(bar.getBoundingClientRect().bottom + 16), duration: 1 });
+      if (top < 0) window.smoothScroll?.scrollTo(grid, { offset: -(bar.getBoundingClientRect().bottom + 16), duration: 1 });
       // Scroll the chosen chip into view in the bar (mobile)
       bar.scrollTo({ left: ch.offsetLeft - bar.clientWidth / 2 + ch.offsetWidth / 2, behavior: "smooth" });
     }),

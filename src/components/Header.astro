@@ -306,8 +306,8 @@ const isPage = (href: string) => !href.includes("#") && href !== "/" && path ===
 
   const lock = (on: boolean) => {
     document.documentElement.style.overflow = on ? "hidden" : "";
-    if (on) window.lenis?.stop();
-    else window.lenis?.start();
+    if (on) window.smoothScroll?.stop();
+    else window.smoothScroll?.start();
   };
 
   const open = (e: MouseEvent) => {

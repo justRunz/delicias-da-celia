@@ -11,7 +11,7 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matc
 let lenis: Lenis | null = null;
 if (!reduced) {
   lenis = new Lenis({ lerp: 0.1 });
-  window.lenis = lenis;
+  window.smoothScroll = lenis;
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -45,7 +45,7 @@ document.addEventListener("click", (e) => {
 function splitWords(el: HTMLElement) {
   const walk = (node: Node): Node[] => {
     if (node.nodeType === Node.TEXT_NODE) {
-      return node.textContent!.split(/(\s+)/).flatMap((part) => {
+      return node.textContent!.split(/(\s+)/).flatMap((part): Node[] => {
         if (!part) return [];
         if (/^\s+$/.test(part)) return [document.createTextNode(part)];
         const outer = document.createElement("span");

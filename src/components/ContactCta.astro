@@ -857,7 +857,7 @@ const doily =
       // First scroll to the top of the card. At the bottom of the page, the shrinking card
       // would make the page jump and the thank-you would end up above the screen
       const offset = -(document.querySelector<HTMLElement>("[data-header]")?.offsetHeight ?? 0) - 16;
-      if (window.lenis && !reduced) window.lenis.scrollTo(card, { offset, duration: 0.8, onComplete: () => swap() });
+      if (window.smoothScroll && !reduced) window.smoothScroll.scrollTo(card, { offset, duration: 0.8, onComplete: () => swap() });
       else {
         window.scrollTo({ top: card.getBoundingClientRect().top + scrollY + offset });
         swap();

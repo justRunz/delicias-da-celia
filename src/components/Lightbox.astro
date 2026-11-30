@@ -172,12 +172,12 @@ import Icon from "./Icon.astro";
       items = [...group.querySelectorAll<HTMLAnchorElement>("a[data-lightbox]")].filter((a) => a.offsetParent);
       show(items.indexOf(link));
       dialog.showModal();
-      window.lenis?.stop();
+      window.smoothScroll?.stop();
     },
     { capture: true },
   );
 
-  dialog.addEventListener("close", () => window.lenis?.start());
+  dialog.addEventListener("close", () => window.smoothScroll?.start());
   dialog.querySelector("[data-lb-close]")!.addEventListener("click", () => dialog.close());
   dialog.querySelector("[data-lb-prev]")!.addEventListener("click", () => show(index - 1));
   dialog.querySelector("[data-lb-next]")!.addEventListener("click", () => show(index + 1));
