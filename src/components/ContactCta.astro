@@ -792,7 +792,7 @@ const doily =
     const renderThumbs = () => {
       thumbs.querySelectorAll("img").forEach((img) => URL.revokeObjectURL(img.src));
       thumbs.replaceChildren(
-        ...fotos.map((blob, i) => {
+        ...photos.map((blob, i) => {
           const li = document.createElement("li");
           const img = document.createElement("img");
           img.src = URL.createObjectURL(blob);
@@ -903,25 +903,30 @@ const doily =
       photos.forEach((blob, i) => formData.append("photos", blob, `photo-${i + 1}.jpg`));
       const name = String(formData.get("name") ?? "");
 
+      // Only the network call sits in the try: a bug in the thank-you screen must not
+      // tell the customer the send failed (they would send the order twice)
+      let response: Response;
+      let result: { error?: string; demo?: boolean };
       try {
-        const response = await fetch("/api/contact", { method: "POST", body: formData });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          status.textContent = result.error ?? "O envio falhou. Tente de novo ou ligue-nos.";
-          status.classList.add("is-error");
-          return;
-        }
-        form.reset();
-        photos.length = 0;
-        renderThumbs();
-        showThanks(name, Boolean(result.demo));
+        response = await fetch("/api/contact", { method: "POST", body: formData });
+        result = await response.json().catch(() => ({}));
       } catch {
-        status.textContent = "O envio falhou: verifique a ligação à internet, ou ligue-nos.";
+        status.textContent = "O envio falhou. Verifique a ligação à internet, ou ligue-nos.";
         status.classList.add("is-error");
+        return;
       } finally {
         submit.removeAttribute("aria-busy");
         label.textContent = "Enviar pedido";
       }
+      if (!response.ok) {
+        status.textContent = result.error ?? "O envio falhou. Tente de novo ou ligue-nos.";
+        status.classList.add("is-error");
+        return;
+      }
+      form.reset();
+      photos.length = 0;
+      renderThumbs();
+      showThanks(name, Boolean(result.demo));
     });
 
     card.querySelector("[data-thanks-again]")!.addEventListener("click", () => {
